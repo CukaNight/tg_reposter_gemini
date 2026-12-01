@@ -1,0 +1,105 @@
+# Основной конфиг. Секреты и прокси — в .env (см. .env.example).
+
+telegram:
+  # Куда публикуем. Аккаунт из .env должен быть админом канала с правом постить.
+  target_channel: "https://t.me/lazy_loot"
+
+  # Откуда читаем. Можно указывать @username, ссылку t.me/username,
+  # приватную ссылку t.me/+HASH и числовой id.
+  sources:
+    - "https://t.me/+Pyaaiu4HQpYzYTdi"
+    - "https://t.me/steamborisov"
+
+  # Автоматически вступать в приватные каналы по инвайт-ссылке.
+  auto_join_sources: true
+
+  # Минимум секунд между постами (антифлуд + аккуратность).
+  min_interval_seconds: 45
+  # Предохранитель на сутки.
+  max_posts_per_day: 150
+  # Сколько ждать «дозревания» альбома.
+  album_debounce_seconds: 1.5
+  # Файлы больше этого размера пропускаются (лимит обычного аккаунта ~2 ГБ).
+  max_file_mb: 1900
+  # При первом запуске не выгружать всю историю канала, а начать с последнего поста.
+  bootstrap_skip_history: true
+  # Сколько сообщений догонять после простоя за один проход.
+  catchup_limit: 100
+  # Таймаут скачивания одного медиа, сек.
+  download_timeout_seconds: 600
+  # Сколько ждать подключения к Telegram (если сеть/прокси не работают — упадём быстро).
+  connect_timeout_seconds: 60
+
+gemini:
+  # Lite-модель: быстрее и стабильнее под нагрузкой. Если нужен более умный
+  # рерайт, попробуй "gemini-3.8-flash" (но она чаще отдаёт 503).
+  model: "gemini-3.5-flash-lite"
+  embedding_model: "gemini-embedding-001"
+  temperature: 0.7
+  max_output_tokens: 8192
+  timeout_seconds: 60
+  max_retries: 3
+  embedding_dimensions: 768
+  # Для 2.5-flash можно выключить «размышления», чтобы экономить токены:
+  # thinking_budget: 0
+
+filters:
+  # Посты короче (без медиа) не публикуем.
+  min_text_length: 40
+  # Косинусная близость эмбеддингов, выше которой пост считается дублем.
+  dedupe_similarity: 0.93
+  # Резервное сравнение текстов (если эмбеддинг недоступен).
+  text_similarity: 0.88
+  dedupe_window_days: 30
+  media_dedupe_days: 7
+  # Насколько разным может быть dHash одинакового фото (0–64).
+  # 0 — только точь-в-точь; 8 — ловит пережатые/перезалитые копии.
+  media_phash_distance: 8
+  allow_media_only: false
+
+  # Явные маркеры рекламы — экономят вызовы Gemini.
+  # Всё остальное решает модель.
+  ad_patterns:
+    - '\berid\b'
+    - 'на правах рекламы'
+    - '#реклама\b'
+    - '\bпромокод\b'
+    - '^\s*реклама[.:]'
+
+rewrite:
+  # auto — язык исходника; ru/en/... — принудительный язык.
+  language: "auto"
+  # Если Gemini дважды не смог переписать — НЕ публиковать оригинал (пост пропускается).
+  # true — публиковать очищенный оригинал (будет обычный репост).
+  fallback_to_original: false
+  banned_phrases:
+    - "как языковая модель"
+    - "я не могу"
+    - "вот переписанный"
+    - "переписанный текст"
+    - "как искусственный интеллект"
+  # Любые дополнительные пожелания к стилю.
+  extra_instructions: ""
+
+publish:
+  dry_run: false
+  # Подпись в конце каждого поста (можно оставить пустой).
+  signature: ""
+  # Добавлять ссылку на канал-источник.
+  add_source_link: false
+  # Сколько раз повторять публикацию при сбоях.
+  max_attempts: 6
+
+network:
+  # Прокси задаются в .env: TG_PROXY_URL и GEMINI_PROXY_URL.
+  # Здесь можно продублировать, если удобнее (env имеет приоритет).
+  tg_proxy: ""
+  gemini_proxy: ""
+  # Если отдельный прокси для Gemini не задан, использовать TG-прокси
+  # (работает только для socks5/socks4/http; MTProxy — только для Telegram).
+  use_proxy_for_gemini: true
+
+app:
+  data_dir: "data"
+  db_path: "data/reposter.db"
+  log_level: "INFO"

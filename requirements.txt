@@ -1,0 +1,6 @@
+telethon>=1.36,<2
+httpx[socks]>=0.27,<1
+python-socks[asyncio]>=2.4,<3
+python-dotenv>=1.0,<2
+PyYAML>=6.0,<7
+Pillow>=10.0,<12
