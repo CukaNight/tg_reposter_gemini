@@ -93,7 +93,9 @@ def _pick_thumb(message: Any) -> Any | None:
     for size in candidates:
         if _thumb_weight(size) >= 100:
             return size
-    return candidates[-1]
+    # У фото всегда есть крупные размеры; у документа может быть только
+    # крошечный stripped-preview — тогда лучше отпечаток по метаданным.
+    return candidates[-1] if photo is not None else None
 
 
 def _document_fingerprint(message: Any) -> str | None:
